@@ -11,7 +11,7 @@
 
 ## 功能演示视频 ⚠️ 务必在看完视频后使用
 
-<!-- 正式发布后通过 GitHub 网页拖拽上传 demo_public.mp4 至此处直接播放 -->
+https://github.com/user-attachments/assets/565675a4-9f52-4741-a4c2-319bd4513032
 
 ---
 
