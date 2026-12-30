@@ -1,0 +1,29 @@
+# Build artifacts
+bin/
+obj/
+publish/
+publish_*/
+*.exe
+*.dll
+*.pdb
+
+# Release & media artifacts (uploaded via GitHub Releases / README web embed)
+*.zip
+*.7z
+*.mp4
+*.pdf
+
+# Local runtime / user data / secrets
+settings.json
+gemini_history.json
+self_test_report.txt
+*.tmp
+Assets/Skins/icon/
+
+# IDE / OS metadata
+.vs/
+.vscode/
+*.user
+*.suo
+Thumbs.db
+Desktop.ini

@@ -1,0 +1,231 @@
+<Window x:Class="LiteTranslator.SkinCropWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="选取背景图片选区"
+        Icon="pack://application:,,,/Assets/app_blue.ico"
+        Width="620" Height="540"
+        MinWidth="520" MinHeight="440"
+        WindowStartupLocation="CenterOwner"
+        Topmost="True"
+        Background="{DynamicResource SurfaceBg}"
+        FontFamily="Microsoft YaHei UI, Segoe UI"
+        FontSize="12">
+    <Window.Resources>
+        <SolidColorBrush x:Key="SurfaceBg" Color="#131313" />
+        <SolidColorBrush x:Key="SurfaceCard" Color="#1A1A1A" />
+        <SolidColorBrush x:Key="SurfaceInput" Color="#131313" />
+        <SolidColorBrush x:Key="BorderHairline" Color="#2A2A2A" />
+        <SolidColorBrush x:Key="BorderInput" Color="#333333" />
+        <SolidColorBrush x:Key="TextHeading" Color="#F2F2F2" />
+        <SolidColorBrush x:Key="TextLabel" Color="#C8C8C8" />
+        <SolidColorBrush x:Key="TextInput" Color="#F2F2F2" />
+        <SolidColorBrush x:Key="BtnSecondaryBg" Color="#242424" />
+        <SolidColorBrush x:Key="BtnSecondaryHover" Color="#303030" />
+        <SolidColorBrush x:Key="BtnSecondaryFg" Color="#E8E8E8" />
+        <SolidColorBrush x:Key="AccentBrush" Color="#2F80ED" />
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#2D74D7" />
+
+        <Style x:Key="CropHandleThumb" TargetType="Thumb">
+            <Setter Property="Width" Value="12" />
+            <Setter Property="Height" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border Background="#2F80ED" BorderBrush="#FFFFFF" BorderThickness="1.5" CornerRadius="2" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="SecondaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource BtnSecondaryBg}" />
+            <Setter Property="Foreground" Value="{DynamicResource BtnSecondaryFg}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource BorderInput}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource BtnSecondaryHover}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource AccentBrush}" />
+            <Setter Property="Foreground" Value="#FFFFFF" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource AccentHoverBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid Margin="14">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{DynamicResource SurfaceCard}" BorderBrush="{DynamicResource BorderHairline}" BorderThickness="1" CornerRadius="6" Padding="10,7" Margin="0,0,0,10">
+            <TextBlock Foreground="{DynamicResource TextLabel}" FontSize="11.5" TextWrapping="Wrap"
+                       Text="拖动蓝框移动选区，拖动四角固定对角等比缩放；拖动中间黄色虚线框 (210×150) 可设定缩放锚点（例如移到最左则缩放窗口时左侧保持在窗口内）。" />
+        </Border>
+
+        <!-- Interactive Crop Canvas -->
+        <Border Grid.Row="1"
+                Background="#0B0B0B"
+                BorderBrush="{DynamicResource BorderHairline}"
+                BorderThickness="1"
+                CornerRadius="6"
+                ClipToBounds="True">
+            <Canvas x:Name="PreviewCanvas"
+                    ClipToBounds="True"
+                    Background="Transparent"
+                    SizeChanged="PreviewCanvas_SizeChanged"
+                    MouseWheel="PreviewCanvas_MouseWheel">
+                <Image x:Name="ImgPreview"
+                       UseLayoutRounding="True"
+                       SnapsToDevicePixels="True"
+                       RenderOptions.BitmapScalingMode="Fant"
+                       IsHitTestVisible="False" />
+
+                <!-- 4 Semi-Transparent Dim Masks Outside CropBox -->
+                <Rectangle x:Name="MaskTop" Fill="#99000000" IsHitTestVisible="False" />
+                <Rectangle x:Name="MaskBottom" Fill="#99000000" IsHitTestVisible="False" />
+                <Rectangle x:Name="MaskLeft" Fill="#99000000" IsHitTestVisible="False" />
+                <Rectangle x:Name="MaskRight" Fill="#99000000" IsHitTestVisible="False" />
+
+                <!-- Draggable Selection Box -->
+                <Border x:Name="CropBox"
+                        BorderBrush="#2F80ED"
+                        BorderThickness="2"
+                        Background="#01FFFFFF"
+                        Cursor="SizeAll"
+                        MouseLeftButtonDown="CropBox_MouseLeftButtonDown"
+                        MouseMove="CropBox_MouseMove"
+                        MouseLeftButtonUp="CropBox_MouseLeftButtonUp">
+                    <Grid>
+                        <!-- Movable Minimum Window Footprint (210x150) & Focus Crosshair -->
+                        <Canvas x:Name="CropInnerCanvas" ClipToBounds="False">
+                            <Grid x:Name="MinWinBox"
+                                  Background="#01FFFFFF"
+                                  Cursor="SizeAll"
+                                  ToolTip="拖动调整最小窗口锚点（如移至最左，缩放时图片左侧将保持在窗口内）"
+                                  MouseLeftButtonDown="MinWinBox_MouseLeftButtonDown"
+                                  MouseMove="MinWinBox_MouseMove"
+                                  MouseLeftButtonUp="MinWinBox_MouseLeftButtonUp">
+                                <Rectangle x:Name="MinWinIndicator"
+                                           Stroke="#F59E0B"
+                                           StrokeThickness="1.6"
+                                           StrokeDashArray="4 3"
+                                           Fill="#14F59E0B"
+                                           IsHitTestVisible="False" />
+                                <TextBlock x:Name="TxtMinWinBadge"
+                                           Text="210×150"
+                                           FontSize="9.5"
+                                           Foreground="#FCD34D"
+                                           Background="#99000000"
+                                           Padding="3,0"
+                                           HorizontalAlignment="Left"
+                                           VerticalAlignment="Top"
+                                           Margin="3,2,0,0"
+                                           IsHitTestVisible="False" />
+                            </Grid>
+
+                            <Grid x:Name="FocusCrosshair"
+                                  Width="20" Height="20"
+                                  Background="Transparent"
+                                  Cursor="SizeAll"
+                                  ToolTip="缩放锚点（拖动可移动）"
+                                  MouseLeftButtonDown="MinWinBox_MouseLeftButtonDown"
+                                  MouseMove="MinWinBox_MouseMove"
+                                  MouseLeftButtonUp="MinWinBox_MouseLeftButtonUp">
+                                <Rectangle Width="18" Height="1.5" Fill="#60A5FA" VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False" />
+                                <Rectangle Width="1.5" Height="18" Fill="#60A5FA" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                                <Ellipse Width="5" Height="5" Fill="#FFFFFF" Stroke="#2F80ED" StrokeThickness="1" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False" />
+                            </Grid>
+                        </Canvas>
+
+                        <!-- 4 Corner Resize Handles -->
+                        <Thumb Style="{StaticResource CropHandleThumb}" Tag="TL" Margin="-6,-6,0,0" HorizontalAlignment="Left" VerticalAlignment="Top" Cursor="SizeNWSE" DragStarted="Handle_DragStarted" DragDelta="Handle_DragDelta" DragCompleted="Handle_DragCompleted" />
+                        <Thumb Style="{StaticResource CropHandleThumb}" Tag="TR" Margin="0,-6,-6,0" HorizontalAlignment="Right" VerticalAlignment="Top" Cursor="SizeNESW" DragStarted="Handle_DragStarted" DragDelta="Handle_DragDelta" DragCompleted="Handle_DragCompleted" />
+                        <Thumb Style="{StaticResource CropHandleThumb}" Tag="BL" Margin="-6,0,0,-6" HorizontalAlignment="Left" VerticalAlignment="Bottom" Cursor="SizeNESW" DragStarted="Handle_DragStarted" DragDelta="Handle_DragDelta" DragCompleted="Handle_DragCompleted" />
+                        <Thumb Style="{StaticResource CropHandleThumb}" Tag="BR" Margin="0,0,-6,-6" HorizontalAlignment="Right" VerticalAlignment="Bottom" Cursor="SizeNWSE" DragStarted="Handle_DragStarted" DragDelta="Handle_DragDelta" DragCompleted="Handle_DragCompleted" />
+                    </Grid>
+                </Border>
+            </Canvas>
+        </Border>
+
+        <!-- Bottom Controls -->
+        <Grid Grid.Row="2" Margin="0,10,0,0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid Grid.Row="0" Margin="0,0,0,10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="图片缩放：" VerticalAlignment="Center" Foreground="{DynamicResource TextLabel}" Margin="0,0,6,0" />
+                <Slider x:Name="SldZoom" Grid.Column="1" Minimum="0.05" Maximum="3.00" TickFrequency="0.05" SmallChange="0.02" LargeChange="0.10" VerticalAlignment="Center" ValueChanged="SldZoom_ValueChanged" />
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,12,0">
+                    <TextBox x:Name="TxtZoomVal"
+                             Width="42" Height="22"
+                             MaxLength="3"
+                             Padding="3,0"
+                             HorizontalContentAlignment="Right"
+                             VerticalContentAlignment="Center"
+                             FontSize="11.5"
+                             Background="{DynamicResource SurfaceInput}"
+                             Foreground="{DynamicResource TextInput}"
+                             BorderBrush="{DynamicResource BorderInput}"
+                             CaretBrush="{DynamicResource TextInput}"
+                             SelectionBrush="{DynamicResource AccentBrush}"
+                             BorderThickness="1"
+                             ToolTip="可手动输入 5~300 的整数"
+                             PreviewTextInput="TxtZoomVal_PreviewTextInput"
+                             TextChanged="TxtZoomVal_TextChanged"
+                             KeyDown="TxtZoomVal_KeyDown"
+                             LostFocus="TxtZoomVal_LostFocus" />
+                    <TextBlock Text="%" Margin="2,0,0,0" VerticalAlignment="Center" Foreground="{DynamicResource TextLabel}" FontSize="11.5" />
+                </StackPanel>
+                <TextBlock x:Name="TxtRefSize" Grid.Column="3" VerticalAlignment="Center" Foreground="{DynamicResource TextLabel}" FontSize="11" />
+            </Grid>
+
+            <DockPanel Grid.Row="1">
+                <Button Content="居中重置" Width="82" Height="28" DockPanel.Dock="Left" Style="{StaticResource SecondaryBtn}" Click="BtnReset_Click" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="取消" Width="76" Height="28" Margin="0,0,8,0" Style="{StaticResource SecondaryBtn}" Click="BtnCancel_Click" />
+                    <Button Content="确定选区" Width="88" Height="28" Style="{StaticResource PrimaryBtn}" Click="BtnOk_Click" />
+                </StackPanel>
+            </DockPanel>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net6.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <UseWindowsForms>true</UseWindowsForms>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <ApplicationIcon>Assets\app_blue.ico</ApplicationIcon>
+    <AssemblyName>LiteTranslator</AssemblyName>
+    <RootNamespace>LiteTranslator</RootNamespace>
+    <Version>1.0.0</Version>
+    <Authors>kerosumu</Authors>
+    <Copyright>Copyright (C) 2026 kerosumu</Copyright>
+    <PackageLicenseExpression>GPL-3.0-or-later</PackageLicenseExpression>
+    <Title>LiteTranslator</Title>
+    <Description>Lightweight always-on-top mouse-selection translator for Windows</Description>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="Assets\app_blue.ico" />
+    <Resource Include="Assets\app_blue_256.png" />
+    <Resource Include="Assets\app_blue_base_256.png" />
+    <Resource Include="Assets\app_multicolor_base_256.png" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\Skins\*.jpg">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+    <Content Include="Assets\Skins\*.png">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+  </ItemGroup>
+</Project>
